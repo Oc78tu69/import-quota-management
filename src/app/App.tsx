@@ -12,6 +12,12 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts";
 import mozambiqueFlag from "../assets/123.png";
+import {
+  CompaniesView,
+  ProductManagementView,
+  RolesManagementView,
+  UserManagementView,
+} from "./components/management/ManagementViews";
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
 const C = {
@@ -150,18 +156,16 @@ const companyTx = [
 ];
 
 const MODULES = [
-  "Dashboard","Products","Companies","Countries","Currency",
-  "Users","Roles & Permissions","National Quotas","Company Quotas",
-  "Quota Allocation","Import Transactions","Pending Imports",
-  "Approved Imports","Reports","Audit Logs","Notifications","System Settings",
+  "Dashboard", "Users", "Roles & Permissions", "Products", "Companies",
+  "National Quotas", "Import Transactions", "Pending Imports", "Approved Imports",
+  "Reports", "System Settings",
 ];
 
 const DEFAULT_PERMS: Record<string,boolean> = {
-  Dashboard: true, Products: true, Companies: true, Countries: true, Currency: true,
+  Dashboard: true, Products: true, Companies: true,
   Users: false, "Roles & Permissions": false, "National Quotas": true,
-  "Company Quotas": true, "Quota Allocation": true, "Import Transactions": true,
-  "Pending Imports": true, "Approved Imports": true, Reports: true,
-  "Audit Logs": false, Notifications: true, "System Settings": false,
+  "Import Transactions": true, "Pending Imports": true, "Approved Imports": true,
+  Reports: true, "System Settings": false,
 };
 
 // ─── Shared atoms ─────────────────────────────────────────────────────────────
@@ -261,7 +265,7 @@ function Box({
       style={{
         background: C.card,
         border: `1px solid ${C.border}`,
-        borderRadius: 20,
+        borderRadius: 16,
         boxShadow: "0 8px 30px rgba(15,23,42,.06)",
         overflow: "hidden",
         transition: "all .25s ease",
@@ -286,14 +290,14 @@ function BoxHead({
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "18px 24px",
+        padding: "15px 20px",
         borderBottom: `1px solid ${C.border}`,
       }}
     >
       <span
         style={{
           color: C.text,
-          fontSize: 16,
+          fontSize: 15,
           fontWeight: 700,
         }}
       >
@@ -329,9 +333,9 @@ function Btn({
 
         cursor: "pointer",
 
-        padding: sm ? "8px 14px" : "11px 18px",
+        padding: sm ? "7px 12px" : "10px 16px",
 
-        fontSize: sm ? 12 : 13,
+        fontSize: sm ? 11 : 12,
 
         fontWeight: 600,
 
@@ -399,38 +403,23 @@ const NAV = [
     { id:"users",     label:"Users",              icon:Users    },
     { id:"roles",     label:"Roles & Permissions",icon:Shield   },
     { id:"products",  label:"Products",           icon:Package  },
-    { id:"countries", label:"Countries",          icon:Globe    },
-    { id:"currency",  label:"Currency",           icon:DollarSign },
     { id:"companies", label:"Companies",          icon:Building2 },
-  ]},
-  { section:"Quota Management", items:[
     { id:"national-quota",    label:"National Quotas",  icon:Layers      },
-    { id:"company-quota",     label:"Company Quotas",   icon:Building2   },
-    { id:"quota-allocation",  label:"Quota Allocation", icon:ArrowRight  },
   ]},
   { section:"Import Management", items:[
     { id:"import-transactions", label:"Import Transactions", icon:Truck       },
     { id:"pending-imports",     label:"Pending Imports",     icon:Clock       },
     { id:"approved-imports",    label:"Approved Imports",    icon:CheckCircle },
   ]},
-  { section:"Reports", items:[
-    { id:"reports",              label:"Product Reports",      icon:FileBarChart },
-    { id:"company-reports",      label:"Company Reports",      icon:FileBarChart },
-    { id:"country-reports",      label:"Country Reports",      icon:FileBarChart },
-    { id:"supplier-reports",     label:"Supplier Reports",     icon:FileBarChart },
-    { id:"currency-reports",     label:"Currency Reports",     icon:FileBarChart },
-    { id:"import-value-reports", label:"Import Value Reports", icon:FileBarChart },
-  ]},
   { section:null, items:[
-    { id:"audit",         label:"Audit & Logs",  icon:FileText  },
-    { id:"notifications", label:"Notifications", icon:Bell      },
+    { id:"reports",       label:"Reports",        icon:FileBarChart },
     { id:"settings",      label:"System Settings",icon:Settings },
   ]},
 ];
 
 function Sidebar({ active, setActive }: { active:string; setActive:(p:string)=>void }) {
   const [open, setOpen] = useState<Record<string,boolean>>({
-    Administration:true, "Quota Management":true, "Import Management":true, Reports:false,
+    Administration:true, "Import Management":true,
   });
   return (
     <div
@@ -606,7 +595,6 @@ function Sidebar({ active, setActive }: { active:string; setActive:(p:string)=>v
 const PAGE_META: Record<string,{title:string;sub:string}> = {
   dashboard:           { title:"Executive Dashboard",        sub:"Integrated Import Quota Management & Control System" },
   "national-quota":    { title:"National Quota Management",  sub:"Manage and monitor national import quotas by product" },
-  "quota-allocation":  { title:"Company Quota Allocation",   sub:"Allocate national quota to registered import companies" },
   "import-transactions":{ title:"Import Registration",       sub:"Register and track new import transactions" },
   reports:             { title:"Reports & Analytics",        sub:"Comprehensive import quota reports and insights" },
   "company-reports":   { title:"Company Reports",            sub:"Import activity by company" },
@@ -614,8 +602,10 @@ const PAGE_META: Record<string,{title:string;sub:string}> = {
   "supplier-reports":  { title:"Supplier Reports",           sub:"Import activity by supplier" },
   "currency-reports":  { title:"Currency Reports",           sub:"Import value by transaction currency" },
   "import-value-reports":{ title:"Import Value Reports",     sub:"Total import value analysis" },
-  users:               { title:"Users & Role Management",    sub:"Manage system users and access permissions" },
+  users:               { title:"User Management",            sub:"Manage system users and access permissions" },
   roles:               { title:"Roles & Permissions",        sub:"Configure system roles and access control" },
+  products:            { title:"Product Management",         sub:"Manage regulated products and national quota availability" },
+  companies:           { title:"Companies",                  sub:"Manage company quotas, utilization, and requests" },
   "company-dashboard": { title:"Company Dashboard",          sub:"Import quota and transaction overview" },
   audit:               { title:"Audit & Logs",               sub:"System audit trail and activity logs" },
   notifications:       { title:"Notifications",              sub:"System notifications and alerts" },
@@ -626,14 +616,14 @@ function Header({ active }: { active:string }) {
   const m = PAGE_META[active] ?? { title:"IIQMCS", sub:"Integrated Import Quota Management System" };
   const [q, setQ] = useState("");
   return (
-    <div style={{
-      height:72,
+    <div className="app-header" style={{
+      minHeight:82,
 background:"#FFFFFF",
 borderBottom:`1px solid ${C.border}`,
 boxShadow:"0 1px 3px rgba(15,23,42,.05)",
       display:"flex", alignItems:"center", padding:"0 22px", gap:14, flexShrink:0,
     }}>
-      <div style={{ flex:1 }}>
+      <div className="header-title" style={{ flex:1, minWidth:0 }}>
   <div
     style={{
       fontSize:12,
@@ -648,7 +638,7 @@ boxShadow:"0 1px 3px rgba(15,23,42,.05)",
   <div
     style={{
       color:C.text,
-      fontSize:24,
+      fontSize:21,
       fontWeight:700,
       lineHeight:1.2,
     }}
@@ -659,7 +649,7 @@ boxShadow:"0 1px 3px rgba(15,23,42,.05)",
   <div
     style={{
       color:C.muted,
-      fontSize:13,
+      fontSize:12,
       marginTop:2,
     }}
   >
@@ -668,7 +658,7 @@ boxShadow:"0 1px 3px rgba(15,23,42,.05)",
 </div>
 
       {/* Search */}
-       <div
+       <div className="header-search"
   style={{
     display:"flex",
     alignItems:"center",
@@ -702,7 +692,7 @@ boxShadow:"0 1px 3px rgba(15,23,42,.05)",
 </div>
       {/* Icons */}
       {[Bell, Mail].map((Icon,i) => (
-        <div key={i} style={{ position:"relative" }}>
+        <div className="header-action" key={i} style={{ position:"relative" }}>
           <button
   style={{
     width:42,
@@ -729,7 +719,7 @@ border:"2px solid white",
       ))}
 
       {/* User chip */}
-<div
+<div className="header-user"
   style={{
     display:"flex",
     alignItems:"center",
@@ -807,12 +797,12 @@ function KPICard({
       style={{
         background: "#FFFFFF",
         border: "1px solid #E2E8F0",
-        borderRadius: 18,
-        padding: "22px",
+        borderRadius: 16,
+        padding: "18px",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        minHeight: 150,
+        minHeight: 136,
         boxShadow: "0 4px 20px rgba(15,23,42,.06)",
         transition: "all .25s ease",
         cursor: "pointer",
@@ -839,7 +829,7 @@ function KPICard({
           <div
             style={{
               color: "#64748B",
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: 600,
               textTransform: "uppercase",
               letterSpacing: ".08em",
@@ -850,8 +840,8 @@ function KPICard({
 
           <div
             style={{
-              marginTop: 10,
-              fontSize: 34,
+              marginTop: 8,
+              fontSize: 28,
               fontWeight: 700,
               color: "#0F172A",
               lineHeight: 1,
@@ -863,8 +853,8 @@ function KPICard({
 
         <div
           style={{
-            width: 52,
-            height: 52,
+            width: 46,
+            height: 46,
             borderRadius: 14,
             background: `${color}18`,
             display: "flex",
@@ -881,13 +871,13 @@ function KPICard({
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          marginTop: 18,
+          marginTop: 14,
         }}
       >
         <span
           style={{
             color: "#64748B",
-            fontSize: 13,
+            fontSize: 12,
           }}
         >
           {sub}
@@ -995,7 +985,7 @@ function DashboardView() {
   return (
     <div style={{ display:"flex", flexDirection:"column", gap:18 }}>
       {/* KPIs */}
-      <div
+      <div className="dashboard-kpis"
   style={{
     display: "grid",
     gridTemplateColumns: "repeat(4, minmax(280px,1fr))",
@@ -1097,7 +1087,7 @@ function DashboardView() {
   </div>
 </Box>
       {/* Three charts */}
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:16 }}>
+      <div className="dashboard-charts" style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:16 }}>
         {/* By Product */}
 <Box
   style={{
@@ -3935,25 +3925,24 @@ export default function App() {
     switch(active) {
       case "dashboard":            return <DashboardView/>;
       case "national-quota":       return <NationalQuotaView/>;
-      case "quota-allocation":     return <QuotaAllocationView/>;
       case "import-transactions":  return <ImportFormView/>;
-      case "reports": case "company-reports": case "country-reports":
-      case "supplier-reports": case "currency-reports": case "import-value-reports":
-                                   return <ReportsView/>;
-      case "users": case "roles":  return <UsersView/>;
-      case "company-dashboard":    return <CompanyDashboardView setActive={setActive}/>;
+      case "reports":              return <ReportsView/>;
+      case "users":                return <UserManagementView/>;
+      case "roles":                return <RolesManagementView/>;
+      case "products":             return <ProductManagementView/>;
+      case "companies":            return <CompaniesView/>;
       default:
         return <PlaceholderView title={active.split("-").map(w=>w[0].toUpperCase()+w.slice(1)).join(" ")}/>;
     }
   };
 
   return (
-    <div style={{ display:"flex", height:"100vh", background:C.bg, fontFamily:"'Plus Jakarta Sans',sans-serif", color:C.text, overflow:"hidden" }}>
-      <Sidebar active={active} setActive={setActive}/>
+    <div className="app-shell" style={{ display:"flex", height:"100vh", background:C.bg, fontFamily:"'Plus Jakarta Sans',sans-serif", color:C.text, overflow:"hidden" }}>
+      <div className="app-sidebar"><Sidebar active={active} setActive={setActive}/></div>
       <div style={{ flex:1, display:"flex", flexDirection:"column", overflow:"hidden" }}>
         <Header active={active}/>
-        <div style={{ flex:1, display:"flex", overflow:"hidden" }}>
-          <main style={{ flex:1, overflowY:"auto", padding:22, scrollbarWidth:"none" }}>
+        <div style={{ flex:1, display:"flex", overflow:"hidden", minWidth:0 }}>
+          <main className="app-main" style={{ flex:1, overflowY:"auto", padding:22, scrollbarWidth:"none", minWidth:0 }}>
             {renderView()}
           </main>
     
